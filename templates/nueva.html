@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold">Registrar nueva incidencia</h3>
+<p class="text-muted">Completa los datos del error detectado en la tabla.</p>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <form method="post" class="card p-4">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Tabla afectada *</label>
+          <select name="id_tabla" id="id_tabla" class="form-select" required>
+            <option value="">Selecciona…</option>
+            {% for t in tablas %}
+            <option value="{{ t.id_tabla }}" {{ 'selected' if f.get('id_tabla') == t.id_tabla|string }}>{{ t.nombre_tabla }} ({{ t.capa }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Tipo de error *</label>
+          <select name="id_tipo" class="form-select" required>
+            <option value="">Selecciona…</option>
+            {% for t in tipos %}
+            <option value="{{ t.id_tipo }}" {{ 'selected' if f.get('id_tipo') == t.id_tipo|string }}>{{ t.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Severidad *</label>
+          <select name="severidad" class="form-select">
+            {% for s in severidades %}
+            <option value="{{ s }}" {{ 'selected' if (f.get('severidad') or 'media') == s }}>{{ s|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Fecha de detección</label>
+          <input type="date" name="fecha_deteccion" class="form-control" value="{{ f.get('fecha_deteccion', '') }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-bold">Título *</label>
+          <input name="titulo" class="form-control" maxlength="150" required value="{{ f.get('titulo', '') }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-bold">Descripción *</label>
+          <textarea name="descripcion" class="form-control" rows="3" required>{{ f.get('descripcion', '') }}</textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-bold">Impacto general</label>
+          <input name="impacto_general" class="form-control" placeholder="Ej.: el KPI de volumen diario se infla" value="{{ f.get('impacto_general', '') }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-bold">Áreas afectadas</label>
+          <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th></th><th>Área</th><th>Nivel de impacto</th><th>Métricas afectadas</th></tr></thead>
+            <tbody>
+            {% for a in areas %}
+              <tr>
+                <td><input class="form-check-input" type="checkbox" name="areas" value="{{ a.id_area }}"></td>
+                <td>{{ a.nombre }}</td>
+                <td><select name="nivel_{{ a.id_area }}" class="form-select form-select-sm">
+                  {% for n in niveles %}<option value="{{ n }}" {{ 'selected' if n == 'medio' }}>{{ n|capitalize }}</option>{% endfor %}
+                </select></td>
+                <td><input name="metricas_{{ a.id_area }}" class="form-control form-control-sm" placeholder="Ej.: tablero de ventas"></td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+      <div class="mt-2">
+        <button class="btn btn-dt">Guardar incidencia</button>
+        <a href="{{ url_for('activas') }}" class="btn btn-light">Cancelar</a>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h6 class="fw-bold mb-1">Posibles duplicados</h6>
+      <p class="small text-muted">Incidencias activas sobre la misma tabla. Revísalas antes de registrar.</p>
+      <div id="duplicados" class="small text-muted">Selecciona una tabla.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Muestra las incidencias activas de la tabla elegida (consulta a la API)
+const sel = document.getElementById("id_tabla");
+const caja = document.getElementById("duplicados");
+async function buscar() {
+  if (!sel.value) { caja.textContent = "Selecciona una tabla."; return; }
+  const r = await fetch(`/api/incidencias?tabla=${sel.value}`);
+  const lista = (await r.json()).filter(i => i.estado !== "arreglada");
+  caja.innerHTML = lista.length
+    ? lista.map(i => `<div class="border-bottom py-1"><b>${i.id}</b> · ${i.tipo} · ${i.estado}</div>`).join("")
+    : "No hay incidencias activas para esta tabla.";
+}
+sel.addEventListener("change", buscar);
+buscar();
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% macro tabla_incidencias(incidencias, vacio="No hay incidencias.") %}
+{% if incidencias %}
+<div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead><tr><th>ID</th><th>Tabla</th><th>Tipo</th><th>Severidad</th><th>Estado</th><th>Reporte</th></tr></thead>
+  <tbody>
+  {% for i in incidencias %}
+    <tr>
+      <td><a href="{{ url_for('detalle', id=i.id_incidencia) }}" class="fw-bold">{{ i.codigo }}</a>
+        <div class="small text-muted">{{ i.titulo }}</div></td>
+      <td><code>{{ i.tabla.nombre_tabla }}</code></td>
+      <td>{{ i.tipo.nombre }}</td>
+      <td><span class="badge sev-{{ i.severidad }}">{{ i.severidad|capitalize }}</span></td>
+      <td><span class="badge est-{{ i.estado }}">{{ ESTADOS[i.estado] }}</span></td>
+      <td class="small">{{ i.fecha_reporte.strftime('%d/%m/%Y %H:%M') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="text-muted mb-0">{{ vacio }}</p>
+{% endif %}
+{% endmacro %}

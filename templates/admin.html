@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold">Administración</h3>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <form method="post" class="card p-3">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="area">
+      <h6 class="fw-bold">Nueva área</h6>
+      <input name="codigo" class="form-control mb-2" placeholder="Código (ej. OPS)" required>
+      <input name="nombre" class="form-control mb-2" placeholder="Nombre" required>
+      <input name="gerencia" class="form-control mb-2" placeholder="Gerencia">
+      <input name="lider_area" class="form-control mb-2" placeholder="Líder del área">
+      <input name="correo_contacto" class="form-control mb-2" placeholder="Correo de contacto">
+      <input name="canal_comunicacion" class="form-control mb-2" placeholder="Canal (ej. #operaciones)">
+      <button class="btn btn-dt">Guardar área</button>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <form method="post" class="card p-3">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="tabla">
+      <h6 class="fw-bold">Nueva tabla del data lake</h6>
+      <input name="nombre_tabla" class="form-control mb-2" placeholder="gold.mi_tabla" required>
+      <select name="capa" class="form-select mb-2"><option>silver</option><option>gold</option></select>
+      <select name="id_area" class="form-select mb-2">
+        {% for a in areas %}<option value="{{ a.id_area }}">{{ a.nombre }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-dt">Guardar tabla</button>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <form method="post" class="card p-3">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="usuario">
+      <h6 class="fw-bold">Nuevo usuario</h6>
+      <input name="nombre" class="form-control mb-2" placeholder="Nombre" required>
+      <input name="correo" type="email" class="form-control mb-2" placeholder="Correo" required>
+      <input name="password" type="password" class="form-control mb-2" placeholder="Contraseña" required>
+      <select name="rol" class="form-select mb-2">
+        <option value="consumidor">Consumidor</option><option value="data">Data</option><option value="admin">Administrador</option>
+      </select>
+      <select name="id_area" class="form-select mb-2">
+        {% for a in areas %}<option value="{{ a.id_area }}">{{ a.nombre }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-dt">Guardar usuario</button>
+    </form>
+  </div>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-lg-4"><div class="card p-3"><h6 class="fw-bold">Áreas</h6>
+    {% for a in areas %}<div class="small border-bottom py-1"><b>{{ a.codigo }}</b> · {{ a.nombre }}</div>{% endfor %}</div></div>
+  <div class="col-lg-4"><div class="card p-3"><h6 class="fw-bold">Tablas</h6>
+    {% for t in tablas %}<div class="small border-bottom py-1"><code>{{ t.nombre_tabla }}</code> · {{ t.area_propietaria.nombre }}</div>{% endfor %}</div></div>
+  <div class="col-lg-4"><div class="card p-3"><h6 class="fw-bold">Usuarios</h6>
+    {% for u in usuarios %}<div class="small border-bottom py-1">{{ u.nombre }} · {{ u.correo }} · <b>{{ u.rol }}</b></div>{% endfor %}</div></div>
+</div>
+{% endblock %}

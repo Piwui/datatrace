@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold">Historial de incidencias arregladas</h3>
+<form class="card p-3 mb-3 row g-2 flex-row" method="get">
+  <div class="col-md-4">
+    <select name="tabla" class="form-select">
+      <option value="">Todas las tablas</option>
+      {% for t in tablas %}
+      <option value="{{ t.id_tabla }}" {{ 'selected' if request.args.tabla == t.id_tabla|string }}>{{ t.nombre_tabla }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><input type="date" name="desde" class="form-control" value="{{ request.args.desde or '' }}"></div>
+  <div class="col-md-3"><input type="date" name="hasta" class="form-control" value="{{ request.args.hasta or '' }}"></div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Filtrar</button></div>
+</form>
+<div class="card p-3">
+  {% if incidencias %}
+  <div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Tabla</th><th>Tipo</th><th>Áreas</th><th>Reportada</th><th>Arreglada</th><th>Solución</th></tr></thead>
+    {% for i in incidencias %}
+    <tr>
+      <td><a href="{{ url_for('detalle', id=i.id_incidencia) }}" class="fw-bold">{{ i.codigo }}</a></td>
+      <td><code>{{ i.tabla.nombre_tabla }}</code></td>
+      <td>{{ i.tipo.nombre }}</td>
+      <td class="small">{{ i.areas|map(attribute='area.nombre')|join(', ') or '—' }}</td>
+      <td class="small">{{ i.fecha_reporte.strftime('%d/%m/%Y') }}</td>
+      <td class="small">{{ i.fecha_resolucion.strftime('%d/%m/%Y') if i.fecha_resolucion else '—' }}</td>
+      <td class="small">{{ i.solucion }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}<p class="text-muted mb-0">No hay incidencias arregladas con esos filtros.</p>{% endif %}
+</div>
+{% endblock %}

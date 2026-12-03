@@ -1,0 +1,18 @@
+body { background: #f4f1f8; }
+.dt-nav { background: #5b1f8c; }
+.dt-accent { color: #2ee6d6; }
+.dt-pill { background: #7b3fb0; font-weight: 500; }
+.card { border: none; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.btn-dt { background: #5b1f8c; color: #fff; }
+.btn-dt:hover { background: #4a1873; color: #fff; }
+.stat { font-size: 2rem; font-weight: 700; color: #5b1f8c; }
+.sev-critica { background: #8b0000; }
+.sev-alta { background: #d9534f; }
+.sev-media { background: #f0ad4e; }
+.sev-baja { background: #5cb85c; }
+.est-reportada { background: #6c757d; }
+.est-en_revision { background: #1f5fa8; }
+.est-arreglada { background: #00a99d; }
+.timeline { border-left: 3px solid #5b1f8c; padding-left: 1rem; }
+.timeline .item { margin-bottom: 1rem; }
+.login-box { max-width: 380px; margin: 8vh auto; }

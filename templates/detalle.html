@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ url_for('activas') }}" class="small">&larr; Volver</a>
+<div class="d-flex align-items-center gap-2 mt-2">
+  <h3 class="fw-bold mb-0">{{ inc.codigo }} · {{ inc.titulo }}</h3>
+  <span class="badge est-{{ inc.estado }}">{{ ESTADOS[inc.estado] }}</span>
+  <span class="badge sev-{{ inc.severidad }}">{{ inc.severidad|capitalize }}</span>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-lg-7">
+    <div class="card p-3 mb-3">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Tabla</dt><dd class="col-sm-8"><code>{{ inc.tabla.nombre_tabla }}</code> ({{ inc.tabla.capa }})</dd>
+        <dt class="col-sm-4">Área propietaria</dt><dd class="col-sm-8">{{ inc.tabla.area_propietaria.nombre }}</dd>
+        <dt class="col-sm-4">Tipo de error</dt><dd class="col-sm-8">{{ inc.tipo.nombre }}</dd>
+        <dt class="col-sm-4">Detectado</dt><dd class="col-sm-8">{{ inc.fecha_deteccion.strftime('%d/%m/%Y') }}</dd>
+        <dt class="col-sm-4">Reportado por</dt><dd class="col-sm-8">{{ inc.reportante.nombre }}</dd>
+        <dt class="col-sm-4">Responsable</dt><dd class="col-sm-8">{{ inc.responsable.nombre if inc.responsable else '—' }}</dd>
+        <dt class="col-sm-4">Descripción</dt><dd class="col-sm-8">{{ inc.descripcion }}</dd>
+        <dt class="col-sm-4">Impacto general</dt><dd class="col-sm-8">{{ inc.impacto_general or '—' }}</dd>
+        {% if inc.solucion %}<dt class="col-sm-4">Solución</dt><dd class="col-sm-8">{{ inc.solucion }}</dd>{% endif %}
+      </dl>
+    </div>
+    <div class="card p-3">
+      <h6 class="fw-bold">Áreas afectadas</h6>
+      {% if inc.areas %}
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Área</th><th>Nivel</th><th>Métricas</th></tr></thead>
+        {% for a in inc.areas %}
+        <tr><td>{{ a.area.nombre }}</td><td>{{ a.nivel_impacto|capitalize }}</td><td>{{ a.metricas_afectadas or '—' }}</td></tr>
+        {% endfor %}
+      </table>
+      {% else %}<p class="text-muted mb-0">No se registraron áreas.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    {% if usuario.rol == 'data' %}
+    <div class="card p-3 mb-3">
+      <h6 class="fw-bold">Actualizar estado</h6>
+      {% for s in siguientes %}
+      <form method="post" action="{{ url_for('cambiar_estado', id=inc.id_incidencia) }}" class="mb-2">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="estado" value="{{ s }}">
+        {% if s == 'arreglada' %}
+          <textarea name="comentario" class="form-control mb-2" rows="2" placeholder="¿Cómo se corrigió?" required></textarea>
+          <button class="btn btn-success w-100">Marcar como Arreglada</button>
+        {% elif inc.estado == 'arreglada' %}
+          <input name="comentario" class="form-control mb-2" placeholder="Motivo de la reapertura">
+          <button class="btn btn-outline-danger w-100">Reabrir (En revisión)</button>
+        {% else %}
+          <button class="btn btn-dt w-100">Tomar caso (En revisión)</button>
+        {% endif %}
+      </form>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="card p-3">
+      <h6 class="fw-bold">Línea de tiempo</h6>
+      <div class="timeline">
+        {% for h in inc.historial %}
+        <div class="item">
+          <div class="fw-bold">{{ ESTADOS[h.estado_nuevo] }}</div>
+          <div class="small text-muted">{{ h.fecha_cambio.strftime('%d/%m/%Y %H:%M') }} · {{ h.usuario.nombre }}</div>
+          {% if h.comentario %}<div class="small">{{ h.comentario }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

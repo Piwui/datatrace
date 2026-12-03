@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tabla_incidencias with context %}
+{% block content %}
+<h3 class="fw-bold">Panel de incidencias</h3>
+<div class="row g-3 my-2">
+  {% for clave, nombre in ESTADOS.items() %}
+  <div class="col-md-4">
+    <div class="card p-3"><div class="text-muted">{{ nombre }}</div>
+      <div class="stat">{{ conteo.get(clave, 0) }}</div></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="fw-bold">Activas por severidad</h6>
+      {% for s in ['critica', 'alta', 'media', 'baja'] %}
+      <div class="d-flex justify-content-between border-bottom py-1">
+        <span class="badge sev-{{ s }}">{{ s|capitalize }}</span><span>{{ sev.get(s, 0) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card p-3">
+      <h6 class="fw-bold">Últimas incidencias</h6>
+      {{ tabla_incidencias(ultimas, "Aún no hay incidencias registradas.") }}
+    </div>
+  </div>
+</div>
+{% endblock %}

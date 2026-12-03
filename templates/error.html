@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4 text-center">
+  <h4 class="fw-bold">Acceso no permitido</h4>
+  <p class="text-muted">{{ msg }}</p>
+  <a href="{{ url_for('panel') }}" class="btn btn-dt mx-auto">Volver al panel</a>
+</div>
+{% endblock %}
